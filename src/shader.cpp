@@ -46,6 +46,11 @@ void Shader::use()
     glUseProgram(id);
 }
 
+void Shader::setFloat(std::string location, float a)
+{
+    glUniform1f(glGetUniformLocation(id, location.c_str()), a);
+}
+
 void Shader::setVec3(std::string location, float a, float b, float c)
 {
     glUniform3f(glGetUniformLocation(id, location.c_str()), a, b, c);

@@ -6,5 +6,6 @@ in vec2 UV;
 uniform sampler2D tex;
 
 void main() {
-    color = vec4(0.5, 0.0, 0.5, 1.0) * texture(tex, UV);
+    color = texture(tex, UV);
+    if(color.a == 0) discard;
 }

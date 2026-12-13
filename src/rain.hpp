@@ -31,6 +31,7 @@ namespace rain
                 glfwInit();
                 glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4); // OpenGL 4.1 is the latest version supported on MacOS
                 glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 1);
+                glfwWindowHint(GLFW_RESIZABLE, GL_FALSE);
                 window = glfwCreateWindow(w, h, title.c_str(), NULL, NULL);
                 glfwMakeContextCurrent(window);
 

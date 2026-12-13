@@ -38,35 +38,6 @@ namespace linear
         return r;
     };
 
-    inline void translate(linear::mat4& m, const linear::vec3 pos)
-    {
-        m.c[3].x += pos.x;
-        m.c[3].y += pos.y;
-        m.c[3].z += pos.z;
-    }
-
-    inline void scale(linear::mat4& m, const linear::vec3 scale)
-    {
-        m.c[0].x *= scale.x;
-        m.c[1].y *= scale.y;
-        m.c[2].z *= scale.z;
-    }
-
-    inline void ortho(float r, float t)
-    {
-
-    }
-
-    inline void print_mat4(const linear::mat4& m)
-    {
-        for(int i = 0; i < 4; i++)
-        {
-            const linear::vec4 *col = &m.c[i];
-
-            std::cout << "PRINTING COLUMN #" << i << " " << col->x << "," << col->y << "," << col->z << "," << col->w << "\n";
-        }
-    }
-
     inline linear::mat4 MatMultiply(const linear::mat4& a, const linear::mat4& b)
     {
         linear::mat4 r;
@@ -96,5 +67,52 @@ namespace linear
         r.c[3].w = (a.c[0].w * b.c[3].x) + (a.c[1].w * b.c[3].y) + (a.c[2].w * b.c[3].z) + (a.c[3].w * b.c[3].w);
 
         return r;
+    }
+
+    inline void translate(linear::mat4& m, const linear::vec3 pos)
+    {
+        linear::mat4 t = linear::identity();
+
+        t.c[3].x = pos.x;
+        t.c[3].y = pos.y;
+        t.c[3].z = pos.z;
+
+        m = linear::MatMultiply(t, m);
+    }
+
+    inline void scale(linear::mat4& m, const linear::vec3 scale)
+    {
+        linear::mat4 s = linear::identity();
+
+        s.c[0].x = scale.x;
+        s.c[1].y = scale.y;
+        s.c[2].z = scale.z;
+
+        m = linear::MatMultiply(s, m);
+    }
+
+    inline void ortho(linear::mat4& m, float l, float r, float t, float b, float n, float f)
+    {
+        linear::mat4 o = linear::identity();
+
+        // Maps a specific vertex from [l,r], [b,t], [n,f] into OpenGL clip space [-1,1]
+        o.c[0].x = 2 / (r - l);
+        o.c[1].y = 2 / (t - b);
+        o.c[2].z = -2 / (f - n); // Negative scaling because OpenGL looks down the -z axis
+        o.c[3].x = (-l - r) / (r - l);
+        o.c[3].y = (-t - b) / (t - b);
+        o.c[3].z = (-f - n) / (f - n);
+
+        m = o;
+    }
+
+    inline void print_mat4(const linear::mat4& m)
+    {
+        for(int i = 0; i < 4; i++)
+        {
+            const linear::vec4 *col = &m.c[i];
+
+            std::cout << "PRINTING COLUMN #" << i << " " << col->x << "," << col->y << "," << col->z << "," << col->w << "\n";
+        }
     }
 }

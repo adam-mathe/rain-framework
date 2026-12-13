@@ -22,7 +22,7 @@ static const GLuint indices[] =
 
 int main()
 {
-    rain::Application my_game(640, 480, "My Game Name");
+    rain::Application my_game(1920, 1080, "My Game Name");
 
     // Shader
     Shader base_program("shaders/base.vert", "shaders/base.frag");
@@ -46,12 +46,30 @@ int main()
 
     // Load an image and create a texture
     int w, h, channels;
-    unsigned char* image_data = stbi_load("assets/magma.png", &w, &h, &channels, 0);
+    unsigned char* image_data = stbi_load("assets/basic_hatchet.png", &w, &h, &channels, 0);
+
+    GLint format = GL_RED;
+
+    switch(channels)
+    {
+        case 2:
+            format = GL_RG;
+            break;
+
+        case 3:
+            format = GL_RGB;
+            break;
+
+        case 4:
+            format = GL_RGBA;
+            break;
+    }
 
     GLuint texture;
     glGenTextures(1, &texture); // Give 'texture' a unique ID that OpenGL can use to reference it
     glBindTexture(GL_TEXTURE_2D, texture);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, image_data);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    glTexImage2D(GL_TEXTURE_2D, 0, format, w, h, 0, format, GL_UNSIGNED_BYTE, image_data);
     glGenerateMipmap(GL_TEXTURE_2D);
 
     stbi_image_free(image_data);
@@ -60,8 +78,10 @@ int main()
     linear::mat4 model = linear::identity();
     linear::mat4 projection = linear::identity();
 
-    linear::scale(model, linear::vec3(128.0, 128.0, 1.0));
-    linear::scale(projection, linear::vec3(1 / 320.0, 1 / 240.0, 1.0));
+    linear::scale(model, linear::vec3(256.0, 256.0, 1.0));
+    linear::translate(model, linear::vec3(1.0, 1.0, 0.0));
+
+    linear::ortho(projection, -960.0, 960.0, 540.0, -540.0, 0.0, 1000.0);
 
     // Give the matrix to the shader
     base_program.setMat4("model", model);
@@ -78,6 +98,8 @@ int main()
     {
         glClearColor(0.1f, 0.05f, 0.2f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT);
+
+        base_program.setFloat("time", glfwGetTime());
 
         glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
 
