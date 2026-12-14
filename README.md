@@ -1,6 +1,6 @@
 # 🌧️rain-framework
 
-A work-in-progress 2D cross-platform game framework, built to learn the math behind graphics programming
+Rain Framework is a lightweight cross-platform C++ and OpenGL graphics framework built for game development.
 
 ## Features
 - Window and OpenGL context initialization via an Application class (`rain.hpp`)
