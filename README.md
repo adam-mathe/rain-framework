@@ -1,15 +1,14 @@
 # 🌧️rain-framework
 
-A very early-stage C++ / OpenGL 4.1 cross-platform 2D game engine
+Rain Framework is a lightweight cross-platform C++ and OpenGL graphics framework built for game development.
 
-## Current Milestones
-- Window and OpenGL context initialization (`rain.hpp`)
-- Independently derived and implemented scale, translation, and orthographic projection matrices (`linear.hpp`) from scratch with no external math libraries
+## Features
+- Window and OpenGL context initialization via an Application class (`rain.hpp`)
+- A custom linear algebra library written from scratch (`linear.hpp`) featuring translation, scale, and orthographic projection matrices.
 
 ## Roadmap
-- Delta time integration
 - Texture/resource management via `rain.hpp`
-- Input handling
+- Input handling via the Application class
 - 3D support
 
 ## Build & Run
