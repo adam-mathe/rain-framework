@@ -21,6 +21,17 @@ namespace linear
         }
     };
 
+    struct vec2
+    {
+        float x,y;
+
+        vec2(float xx, float yy)
+        {
+            x = xx;
+            y = yy;
+        }
+    };
+
     struct mat4
     {
         linear::vec4 c[4] = {};

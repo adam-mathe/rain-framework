@@ -1,4 +1,5 @@
 #include <iostream>
+#include <vector>
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
 
@@ -7,6 +8,48 @@
 
 namespace rain
 {
+    struct Vertex
+    {
+        linear::vec3 position;
+        linear::vec2 uv;
+        linear::vec3 normal;
+    };
+
+    class Mesh
+    {
+        public:
+            Mesh(const std::vector<rain::Vertex>& vertices, const std::vector<GLuint>& indices)
+            {
+                glGenVertexArrays(1, &vao);
+                glBindVertexArray(vao);
+
+                glGenBuffers(1, &vbo);
+                glBindBuffer(GL_ARRAY_BUFFER, vbo);
+                glBufferData(GL_ARRAY_BUFFER, vertices.size() * sizeof(Vertex), vertices.data(), GL_STATIC_DRAW);
+
+                glGenBuffers(1, &ebo);
+                glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo);
+                glBufferData(GL_ELEMENT_ARRAY_BUFFER, indices.size() * sizeof(GLuint), indices.data(), GL_STATIC_DRAW);
+
+                // Tell OpenGL how to interpret our vertex data
+                glEnableVertexAttribArray(0);
+                glEnableVertexAttribArray(1);
+                glEnableVertexAttribArray(2);
+                glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)0);
+                glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(3 * sizeof(float)));
+                glVertexAttribPointer(2, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(5 * sizeof(float)));
+
+                glBindVertexArray(0);
+            };
+            void draw()
+            {
+                glBindVertexArray(vao);
+                lDrawElements(GL_TRIANGLES, indices.size(), GL_UNSIGNED_INT, 0);
+            }
+        private:
+            GLuint vao, vbo, ebo;
+    };
+
     class Texture2D
     {
         public:
@@ -43,8 +86,7 @@ namespace rain
             };
             void bind(const int& index)
             {
-                // ! In the future convert index to a GLUint i.e. GL_TEXTURE3 ! //
-
+                // In the future convert index to a GLUint i.e. GL_TEXTURE3 //
                 glActiveTexture(GL_TEXTURE0); // Tell OpenGL we are targetting texture slot 0
                 glBindTexture(GL_TEXTURE_2D, id);
             }

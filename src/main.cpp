@@ -2,16 +2,16 @@
 #include "linear.hpp"
 #include "rain.hpp"
 
-static const GLfloat vertices[] =
+static const std::vector<rain::Vertex> vertices =
 {
-    // Position         // UV
-    -0.5f,  0.5f, 0.0f, 0.0f, 0.0f, // Top left
-     0.5f,  0.5f, 0.0f, 1.0f, 0.0f, // Top right
-     0.5f, -0.5f, 0.0f, 1.0f, 1.0f, // Bottom right
-    -0.5f, -0.5f, 0.0f, 0.0f, 1.0f  // Bottom left
+    // Position         // UV       // Normal Vector
+    { {-0.5f,  0.5f, 0.0f}, {0.0f, 0.0f}, {0.0f, 0.0f, 1.0f} }, // Top left
+    { { 0.5f,  0.5f, 0.0f}, {1.0f, 0.0f}, {0.0f, 0.0f, 1.0f} }, // Top right
+    { { 0.5f, -0.5f, 0.0f}, {1.0f, 1.0f}, {0.0f, 0.0f, 1.0f} }, // Bottom right
+    { {-0.5f, -0.5f, 0.0f}, {0.0f, 1.0f}, {0.0f, 0.0f, 1.0f} }  // Bottom left
 };
 
-static const GLuint indices[] =
+static const std::vector<GLuint> indices =
 {
     0, 1, 2,
     2, 3, 0
@@ -21,29 +21,15 @@ int main()
 {
     rain::Application my_game(1920, 1080, "My Game Name");
 
-    // Shader
+    // Basic shader which has a single texture uniform
     Shader base_program("shaders/base.vert", "shaders/base.frag");
-
     base_program.use();
 
-    // Create a buffer to pass our vertices to OpenGL
-    GLuint vao, vbo, ebo;
+    // Create a mesh
+    rain::Mesh quad(vertices, indices);
 
-    glGenVertexArrays(1, &vao);
-    glBindVertexArray(vao);
-
-    glGenBuffers(1, &vbo); // Give 'vbo' a unique ID
-    glBindBuffer(GL_ARRAY_BUFFER, vbo); // Tell OpenGL any GL_ARRAY_BUFFER commands pertain to 'vbo'
-    glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW); // Give our vertices to OpenGL
-
-    // An Element Array Buffer allows OpenGL to re-use vertices when drawing a primitive
-    glGenBuffers(1, &ebo);
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo);
-    glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices, GL_STATIC_DRAW);
-
+    // Generate a texture and place it in slot 0 of the GPU
     rain::Texture2D axe_texture("assets/basic_hatchet.png");
-
-    // Place our texture in slot 0 of the GPU
     axe_texture.bind(0);
 
     // Matrix tests
@@ -58,14 +44,7 @@ int main()
     // Give the matrix to the shader
     base_program.setMat4("model", model);
     base_program.setMat4("projection", projection);
-
     base_program.setInt("albedo", 0); // The albedo texture will always be read from slot 0
-
-    // Tell OpenGL how to interpret our vertex data
-    glEnableVertexAttribArray(0);
-    glEnableVertexAttribArray(1);
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void*)0);
-    glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void*)(3 * sizeof(float)));
 
     // Main window loop
     while(my_game.is_running())
@@ -73,13 +52,11 @@ int main()
         glClearColor(0.1f, 0.05f, 0.2f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT);
 
-        glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
+        // Draw our quad after clearing the screen
+        quad.draw();
 
         my_game.present();
     }
-
-    glDisableVertexAttribArray(0);
-    glDisableVertexAttribArray(1);
 
     return 0;
 }
